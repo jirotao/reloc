@@ -437,7 +437,9 @@ public final class RelocViewModel: ObservableObject {
                 return nil
             }
             let addrDict = json["address"] as? [String: Any] ?? [:]
-            let name = (json["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            let responseName = json["name"] as? String
+            let addressKeys = ["road", "neighbourhood", "suburb", "city", "town", "county", "state"]
+            let addressName = addressKeys.lazy.compactMap { addrDict[            let name = (json["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
                 ?? (addrDict["road"] as? String)
                 ?? (addrDict["neighbourhood"] as? String)
                 ?? (addrDict["suburb"] as? String)
@@ -445,6 +447,24 @@ public final class RelocViewModel: ObservableObject {
                 ?? (addrDict["town"] as? String)
                 ?? (addrDict["county"] as? String)
                 ?? (addrDict["state"] as? String)
+] as? String }.first
+            let name = responseName.flatMap {             let name = (json["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                ?? (addrDict["road"] as? String)
+                ?? (addrDict["neighbourhood"] as? String)
+                ?? (addrDict["suburb"] as? String)
+                ?? (addrDict["city"] as? String)
+                ?? (addrDict["town"] as? String)
+                ?? (addrDict["county"] as? String)
+                ?? (addrDict["state"] as? String)
+.isEmpty ? nil :             let name = (json["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                ?? (addrDict["road"] as? String)
+                ?? (addrDict["neighbourhood"] as? String)
+                ?? (addrDict["suburb"] as? String)
+                ?? (addrDict["city"] as? String)
+                ?? (addrDict["town"] as? String)
+                ?? (addrDict["county"] as? String)
+                ?? (addrDict["state"] as? String)
+ } ?? addressName
 
             let displayName = (json["display_name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
             let parts = [
