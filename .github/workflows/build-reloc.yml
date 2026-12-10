@@ -1,0 +1,37 @@
+name: Build unsigned Reloc IPA
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build unsigned iPhone app
+        run: |
+          xcodegen generate
+          xcodebuild -project Reloc.xcodeproj -scheme Reloc -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
+
+      - name: Package IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/Reloc.app build/Payload/
+          cd build
+          zip -qry Reloc-unsigned.ipa Payload
+          unzip -tq Reloc-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Reloc-unsigned
+          path: build/Reloc-unsigned.ipa
+          if-no-files-found: error
